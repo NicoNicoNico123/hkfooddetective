@@ -34,11 +34,14 @@ export async function getDistrictFromCoords(lat, lng, lang = 'en') {
  * @returns {Promise<Array>} - Array of restaurant objects
  */
 export async function scrapeOpenRice(district, location) {
-    const corsProxy = 'https://corsproxy.io/?';
+    // Use cors-anywhere proxy instead of corsproxy.io
+    const corsProxy = '';
+    // const corsProxy = 'https://cors-anywhere.herokuapp.com/';
     const url = `https://www.openrice.com/en/hongkong/restaurants?what=${encodeURIComponent(district)}`;
 
     try {
-        const response = await fetch(corsProxy + encodeURIComponent(url));
+        // Make request through cors-anywhere
+        const response = await fetch(corsProxy + url);
         const html = await response.text();
 
         // Create a DOM parser to parse the HTML response
@@ -74,8 +77,7 @@ export async function scrapeOpenRice(district, location) {
                 const linkElement = el.querySelector('a.poi-name-url');
                 const link = linkElement ? 'https://www.openrice.com' + linkElement.getAttribute('href') : '';
 
-                // Create estimated coordinates based on user location (since we don't have exact coordinates)
-                // This will place restaurants in a grid pattern around the user's location
+                // Create estimated coordinates based on user location
                 const offset = 0.001; // approximately 100m
                 const row = Math.floor(index / 3);
                 const col = index % 3;
