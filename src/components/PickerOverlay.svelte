@@ -63,12 +63,12 @@
 
 	async function applyFilters() {
 		// Update preferences with slider values
-		prefs.budget = maxBudget;
-		prefs.distance = maxDistance;
-		userPreferences.set(prefs);
+		// prefs.budget = maxBudget;
+		// prefs.distance = maxDistance;
+		// userPreferences.set(prefs);
 
-		const filtered = await filterRestaurants(prefs, location);
-		filteredRestaurants.set(filtered);
+		// const filtered = await filterRestaurants(prefs, location);
+		// filteredRestaurants.set(filtered);
 		currentView = "results";
 	}
 
