@@ -7,7 +7,10 @@
 		showPicker,
 	} from "../stores/app.js";
 	import { currentLanguage, translations } from "../stores/language.js";
-	import { filterRestaurants, getUserLocation } from "../utils/restaurants.js";
+	import {
+		filterRestaurants,
+		getUserLocation,
+	} from "../utils/restaurants.js";
 	import {
 		getDistrictFromCoords,
 		scrapeOpenRice,
@@ -75,7 +78,11 @@
 			console.info("🍚 Loading restaurants from OpenRice service...");
 
 			// Get district first
-			const district = await getDistrictFromCoords(loc.lat, loc.lng, lang);
+			const district = await getDistrictFromCoords(
+				loc.lat,
+				loc.lng,
+				lang,
+			);
 
 			if (!district) {
 				console.error("Could not determine district from coordinates");
@@ -87,7 +94,9 @@
 			// Get restaurants for this district
 			const restaurants = await scrapeOpenRice(district, loc);
 
-			console.info(`✅ Found ${restaurants.length} restaurants from OpenRice`);
+			console.info(
+				`✅ Found ${restaurants.length} restaurants from OpenRice`,
+			);
 
 			// Format restaurants for map display
 			const formattedRestaurants = restaurants.map((r) => ({
@@ -95,7 +104,7 @@
 				name: r.name,
 				address: r.address,
 				rating: r.rating,
-				price: typeof r.price === "string" ? r.price.length : 1,
+				price: r.price, // Keep the original price string (e.g., "$101-200")
 				lat: r.latitude,
 				lng: r.longitude,
 				image: r.image,
@@ -165,7 +174,9 @@
 		clearMarkers();
 
 		restaurantList.forEach((restaurant) => {
-			const marker = L.marker([restaurant.lat, restaurant.lng]).addTo(map);
+			const marker = L.marker([restaurant.lat, restaurant.lng]).addTo(
+				map,
+			);
 
 			// Create richer popup content
 			const cuisineInfo = restaurant.cuisine
@@ -186,7 +197,7 @@
           <p style="margin: 0 0 10px 0; color: #666; font-size: 0.9em;">${restaurant.address}</p>
           <div style="display: flex; justify-content: space-between; margin: 10px 0;">
             <span style="color: #ffd93d;">⭐ ${restaurant.rating}</span>
-            <span style="color: #ff6b6b;">💰 ${"$".repeat(restaurant.price)}</span>
+            <span style="color: #ff6b6b; font-weight: bold;">💰 ${restaurant.price || "Price N/A"}</span>
           </div>
           ${linkBtn}
         </div>
@@ -208,7 +219,7 @@
 	async function goToMyLocation() {
 		if (location && map) {
 			console.info(
-				"📍 Going to user location and reloading OpenRice restaurants..."
+				"📍 Going to user location and reloading OpenRice restaurants...",
 			);
 			map.setView([location.lat, location.lng], 16);
 
@@ -384,8 +395,8 @@
 
 	.location-btn {
 		position: absolute;
-		bottom: 100px;
-		right: 20px;
+		bottom: 120px;
+		left: 20px;
 		z-index: 1000;
 		width: 50px;
 		height: 50px;
@@ -400,8 +411,8 @@
 
 	.picker-btn {
 		position: absolute;
-		bottom: 160px;
-		right: 20px;
+		bottom: 180px;
+		left: 20px;
 		z-index: 1000;
 		width: 50px;
 		height: 50px;
@@ -417,8 +428,8 @@
 
 	.refresh-btn {
 		position: absolute;
-		bottom: 220px;
-		right: 20px;
+		bottom: 240px;
+		left: 20px;
 		z-index: 1000;
 		width: 50px;
 		height: 50px;
@@ -486,19 +497,22 @@
 		}
 
 		.location-btn {
-			bottom: 80px;
+			bottom: 100px;
+			left: 15px;
 			width: 45px;
 			height: 45px;
 		}
 
 		.picker-btn {
-			bottom: 135px;
+			bottom: 155px;
+			left: 15px;
 			width: 45px;
 			height: 45px;
 		}
 
 		.refresh-btn {
-			bottom: 190px;
+			bottom: 210px;
+			left: 15px;
 			width: 45px;
 			height: 45px;
 		}

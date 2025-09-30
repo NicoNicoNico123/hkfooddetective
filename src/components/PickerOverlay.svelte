@@ -214,7 +214,7 @@
 							<p class="restaurant-address">{restaurant.address}</p>
 							<div class="restaurant-meta">
 								<span class="rating">⭐ {restaurant.rating}</span>
-								<span class="price">💰 {"$".repeat(restaurant.price)}</span>
+								<span class="price">💰 {restaurant.price || 'N/A'}</span>
 							</div>
 						</div>
 					</div>
@@ -282,7 +282,10 @@
 							restaurants={filtered}
 							{isPlaying}
 							{result}
-							on:play={playGame}
+							on:selection={(event) => {
+								result = event.detail.result;
+								selectedRestaurant.set(result);
+							}}
 						/>
 					{/if}
 
@@ -298,7 +301,7 @@
 								<p>{result.address}</p>
 								<div class="restaurant-details">
 									<span>⭐ {result.rating}</span>
-									<span>💰 {"$".repeat(result.price)}</span>
+									<span>💰 {result.price || 'N/A'}</span>
 								</div>
 							</div>
 							<button class="btn-primary" on:click={playGame}>
@@ -339,6 +342,23 @@
 		border-radius: 16px;
 	}
 
+	/* Desktop: Make overlay much larger and more spacious */
+	@media (min-width: 1024px) {
+		.picker-overlay {
+			max-width: 900px;
+			max-height: 90vh;
+			padding: 40px 50px;
+		}
+	}
+
+	/* Large desktop: Even more space */
+	@media (min-width: 1440px) {
+		.picker-overlay {
+			max-width: 1100px;
+			padding: 50px 60px;
+		}
+	}
+
 	.close-btn {
 		position: absolute;
 		top: 15px;
@@ -359,6 +379,14 @@
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 		background-clip: text;
+	}
+
+	/* Desktop: Larger titles */
+	@media (min-width: 1024px) {
+		.title {
+			font-size: 2rem;
+			margin-bottom: 35px;
+		}
 	}
 
 	.results-header,
@@ -387,6 +415,19 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
 		gap: 8px;
+	}
+
+	/* Desktop: Better spacing for food type options */
+	@media (min-width: 1024px) {
+		.options-grid {
+			grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+			gap: 12px;
+		}
+
+		.option-btn {
+			padding: 12px 16px;
+			font-size: 0.9rem;
+		}
 	}
 
 	.option-btn {
@@ -421,6 +462,34 @@
 		max-height: 300px;
 		overflow-y: auto;
 		margin-top: 15px;
+	}
+
+	/* Desktop: Taller restaurant list with better layout */
+	@media (min-width: 1024px) {
+		.restaurant-list {
+			max-height: 500px;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+			gap: 15px;
+			margin-top: 25px;
+		}
+
+		.restaurant-card {
+			padding: 20px;
+			margin-bottom: 0;
+		}
+
+		.restaurant-name {
+			font-size: 1.1rem;
+		}
+
+		.restaurant-address {
+			font-size: 0.9rem;
+		}
+
+		.restaurant-meta {
+			font-size: 0.9rem;
+		}
 	}
 
 	.restaurant-card {
@@ -509,6 +578,24 @@
 		grid-template-columns: repeat(2, 1fr);
 		gap: 15px;
 		margin-bottom: 20px;
+	}
+
+	/* Desktop: Larger game selection grid */
+	@media (min-width: 1024px) {
+		.games-grid {
+			grid-template-columns: repeat(4, 1fr);
+			gap: 25px;
+			margin: 30px 0;
+		}
+
+		.game-option {
+			padding: 30px 25px;
+			border-radius: 20px;
+		}
+
+		.game-icon {
+			font-size: 3rem;
+		}
 	}
 
 	.game-option {

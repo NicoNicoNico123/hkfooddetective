@@ -21,6 +21,12 @@ A fun and interactive Hong Kong restaurant finder app built for the AWS AI Hacka
 - **Flip the Coin**: Simple heads or tails decision
 - **Draw Cards**: Card-based selection game
 
+### 📤 Shareable Results
+- **Download Card**: Generate and download beautiful PNG cards of your results
+- **Share Text**: Copy formatted text results to clipboard or use native sharing
+- **Social Ready**: Cards include game type, restaurant details, and branding
+- **Cross-Platform**: Works on all devices with proper download functionality
+
 ### 🗺️ Interactive Map View
 - Visual map display of nearby restaurants
 - Clickable markers with restaurant details
@@ -89,7 +95,13 @@ src/
 │   ├── Preferences.svelte  # User preference selection
 │   ├── Results.svelte  # Restaurant results display
 │   ├── GamePicker.svelte   # Decision games
-│   └── MapView.svelte  # Interactive map
+│   ├── ShareableCard.svelte # Shareable result cards
+│   ├── MapView.svelte  # Interactive map
+│   └── games/          # Individual game components
+│       ├── WheelGame.svelte
+│       ├── DiceGame.svelte
+│       ├── CoinGame.svelte
+│       └── CardGame.svelte
 ├── stores/             # Svelte stores for state management
 │   ├── app.js         # Main application state
 │   └── language.js    # Language and translations
@@ -116,6 +128,13 @@ Each game provides a fun way to randomly select from filtered restaurants:
 - Coin flipping with realistic physics
 - Card shuffling and drawing mechanics
 
+### Shareable Cards
+After each game result, users can:
+- **Download Image**: Generate a beautiful PNG card with game result and restaurant details
+- **Share Text**: Get formatted text perfect for social media or messaging
+- **Visual Branding**: Cards include HK Food Detective branding and game-specific styling
+- **Reliable Downloads**: Uses manual canvas generation for cross-browser compatibility
+
 ### Map Integration
 - Uses OpenStreetMap tiles via Leaflet.js
 - Shows user location and nearby restaurants
@@ -133,7 +152,6 @@ This app is designed to integrate with AWS services:
 
 ## Contributing
 
-This project was created for the AWS AI Hackathon Hong Kong 2024. Contributions and improvements are welcome!
 
 ## License
 
@@ -151,6 +169,10 @@ MIT License - feel free to use this project for your own restaurant discovery ad
    - **Flip the Coin** (拋硬幣): Simple heads/tails
    - **Draw Cards** (抽卡片): Card-based selection
 6. **Let fate decide** where to eat! 🍽️
+7. **Share your result**:
+   - **💾 Download Image**: Get a beautiful PNG card of your result
+   - **📝 Share Text**: Copy formatted text to share on social media
+   - **❌ Close**: Return to games for another decision
 
 ## 🌟 Demo Features
 
@@ -159,6 +181,8 @@ MIT License - feel free to use this project for your own restaurant discovery ad
 - **Universal Location**: Works anywhere in the world, not just Hong Kong
 - **Offline Ready**: No server required - works completely in browser
 - **Mobile Optimized**: Perfect for on-the-go restaurant decisions
+- **Shareable Results**: Download beautiful cards or share text results instantly
+- **Cross-Browser Compatible**: Reliable download functionality across all modern browsers
 
 ## 📱 Screenshots
 
@@ -166,13 +190,11 @@ MIT License - feel free to use this project for your own restaurant discovery ad
 
 ---
 
-**Built with ❤️ for the AWS AI Hackathon Hong Kong 2024**
 
 MIT License - see LICENSE file for details.
 
 ## Acknowledgments
 
-- AWS AI Hackathon Hong Kong 2024
 - OpenStreetMap contributors
 - Leaflet.js community
 - Svelte community
