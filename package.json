@@ -1,7 +1,7 @@
 {
-  "name": "hk-food-detective",
+  "name": "eatwhat",
   "version": "1.1.0",
-  "description": "A fun Hong Kong restaurant finder with AI-powered recommendations, decision games, and shareable result cards",
+  "description": "EatWhat (食乜好) - A fun Hong Kong restaurant finder with AI-powered recommendations, decision games, and shareable result cards. 陣間食乜嘢",
   "keywords": ["restaurant", "hong-kong", "food", "games", "svelte", "ai", "sharing", "mobile"],
   "type": "module",
   "scripts": {

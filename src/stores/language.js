@@ -47,7 +47,7 @@ export const translations = {
   },
   en: {
     title: 'What to Eat?',
-    subtitle: 'HK Food Detective',
+    subtitle: 'EatWhat',
     startDetective: 'Start Investigation',
     preferences: 'Investigation Clues',
     foodType: 'What cuisine?',

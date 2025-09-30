@@ -98,12 +98,12 @@
 			// Title
 			ctx.font = 'bold 32px Arial, sans-serif';
 			ctx.fillStyle = '#ffd93d';
-			ctx.fillText('HK Food Detective', 400, 80);
+			ctx.fillText('EatWhat', 400, 80);
 
 			// Subtitle
 			ctx.font = '24px Arial, sans-serif';
 			ctx.fillStyle = '#ffd93d';
-			ctx.fillText('陣間食乜嘢', 400, 120);
+			ctx.fillText('食乜好 · 陣間食乜嘢', 400, 120);
 
 			// Game info
 			const gameEmoji = gameInfo[gameType]?.emoji || '🎮';
@@ -192,7 +192,7 @@
 			
 			ctx.font = '16px Arial, sans-serif';
 			ctx.fillStyle = '#cccccc';
-			ctx.fillText('hkfooddetective.app', 400, 1140);
+			ctx.fillText('eatwhat.app', 400, 1140);
 
 			console.log('Manual card created successfully');
 			return canvas;
@@ -232,7 +232,7 @@
 					// Create download link for image
 					const url = URL.createObjectURL(blob);
 					const link = document.createElement('a');
-					link.download = `hk-food-detective-${gameType}-${Date.now()}.png`;
+					link.download = `eatwhat-${gameType}-${Date.now()}.png`;
 					link.href = url;
 					link.style.display = 'none';
 					
@@ -265,7 +265,7 @@
 		const gameEmoji = gameInfo[gameType]?.emoji || '🎮';
 		const gameTitle = gameInfo[gameType]?.title || 'Game';
 		
-		const shareText = `🍽️ HK Food Detective Result! 🍽️
+		const shareText = `🍽️ EatWhat Result! 🍽️
 
 ${gameEmoji} ${gameTitle}: ${gameResult}
 
@@ -275,12 +275,12 @@ ${result?.rating ? `⭐ ${result.rating}` : ''}
 ${result?.price ? `💰 ${result.price}` : ''}
 
 Let fate decide your next meal!
-Try HK Food Detective: hkfooddetective.app`;
+Try EatWhat: eatwhat.app`;
 
 		// Try to use Web Share API if available
 		if (navigator.share) {
 			navigator.share({
-				title: 'HK Food Detective Result',
+				title: 'EatWhat Result',
 				text: shareText,
 			}).catch(err => {
 				console.log('Share failed:', err);
@@ -333,8 +333,8 @@ Try HK Food Detective: hkfooddetective.app`;
 <div class="card-preview" bind:this={cardElement}>
 	<div class="card-header">
 		<div class="app-logo">
-			<span class="logo-text">HK Food Detective</span>
-			<span class="logo-subtitle">陣間食乜嘢</span>
+			<span class="logo-text">EatWhat</span>
+			<span class="logo-subtitle">食乜好 · 陣間食乜嘢</span>
 		</div>
 		<div class="game-badge">
 			<span class="game-emoji">{gameInfo[gameType]?.emoji || '🎮'}</span>
@@ -388,7 +388,7 @@ Try HK Food Detective: hkfooddetective.app`;
 
 	<div class="card-footer">
 		<div class="footer-text">Let fate decide your next meal!</div>
-		<div class="footer-url">hkfooddetective.app</div>
+		<div class="footer-url">eatwhat.app</div>
 	</div>
 </div>
 

@@ -1,8 +1,9 @@
-# HK Food Detective | 陣間食乜嘢
+# EatWhat | 食乜好
+### 陣間食乜嘢
 
 A fun and interactive Hong Kong restaurant finder app built for the AWS AI Hackathon. This app combines AI-powered restaurant recommendations with entertaining decision-making games.
 
-![HK Food Detective](https://img.shields.io/badge/Status-Ready%20for%20Demo-brightgreen)
+![EatWhat](https://img.shields.io/badge/Status-Ready%20for%20Demo-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 ![Svelte](https://img.shields.io/badge/Svelte-4.0-orange)
 ![Vite](https://img.shields.io/badge/Vite-5.0-purple)
@@ -132,7 +133,7 @@ Each game provides a fun way to randomly select from filtered restaurants:
 After each game result, users can:
 - **Download Image**: Generate a beautiful PNG card with game result and restaurant details
 - **Share Text**: Get formatted text perfect for social media or messaging
-- **Visual Branding**: Cards include HK Food Detective branding and game-specific styling
+- **Visual Branding**: Cards include EatWhat branding and game-specific styling
 - **Reliable Downloads**: Uses manual canvas generation for cross-browser compatibility
 
 ### Map Integration
