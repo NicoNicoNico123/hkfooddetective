@@ -1,6 +1,11 @@
 <script>
 	import { onMount } from "svelte";
-	import { allRestaurants, userLocation, showPicker } from "../stores/app.js";
+	import {
+		allRestaurants,
+		filteredRestaurants as storeFilteredRestaurants,
+		userLocation,
+		showPicker,
+	} from "../stores/app.js";
 	import { currentLanguage, translations } from "../stores/language.js";
 	import { filterRestaurants, getUserLocation } from "../utils/restaurants.js";
 	import {
@@ -100,7 +105,7 @@
 
 			// Update store
 			allRestaurants.set(formattedRestaurants);
-			filterRestaurants.set(formattedRestaurants);
+			storeFilteredRestaurants.set(formattedRestaurants);
 
 			// Update map view to show all restaurants
 			if (map && formattedRestaurants.length > 0) {
