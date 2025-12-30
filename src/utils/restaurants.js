@@ -1,4 +1,4 @@
-// Browser localStorage cached restaurant data
+// Browser sessionStorage cached restaurant data (more secure than sessionStorage - cleared on browser close)
 
 const STORAGE_KEY = 'hk-food-detective-restaurants';
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
@@ -50,26 +50,26 @@ function generateRestaurantsAroundLocation(centerLocation, count = 50) {
   return restaurants;
 }
 
-// Save to localStorage
+// Save to sessionStorage
 function saveToLocalStorage(data) {
   try {
     const storageData = {
       restaurants: data,
       timestamp: Date.now()
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(storageData));
-    console.info('💾 Saved to localStorage:', data.length, 'restaurants');
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(storageData));
+    console.info('💾 Saved to sessionStorage:', data.length, 'restaurants');
   } catch (error) {
-    console.error('❌ Failed to save to localStorage:', error.message);
+    console.error('❌ Failed to save to sessionStorage:', error.message);
   }
 }
 
-// Load from localStorage
+// Load from sessionStorage
 function loadFromLocalStorage() {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = sessionStorage.getItem(STORAGE_KEY);
     if (!stored) {
-      console.info('� No localStorage data found');
+      console.info('� No sessionStorage data found');
       return null;
     }
     
@@ -77,17 +77,17 @@ function loadFromLocalStorage() {
     const age = Date.now() - timestamp;
     
     if (age > CACHE_DURATION) {
-      console.info('⏰ localStorage data expired, clearing...');
-      localStorage.removeItem(STORAGE_KEY);
+      console.info('⏰ sessionStorage data expired, clearing...');
+      sessionStorage.removeItem(STORAGE_KEY);
       return null;
     }
     
-    console.info('🚀 Loaded from localStorage:', restaurants.length, 'restaurants');
+    console.info('🚀 Loaded from sessionStorage:', restaurants.length, 'restaurants');
     console.info('📅 Data age:', Math.round(age / (60 * 60 * 1000)), 'hours');
     return restaurants;
   } catch (error) {
-    console.error('❌ Failed to load from localStorage:', error.message);
-    localStorage.removeItem(STORAGE_KEY);
+    console.error('❌ Failed to load from sessionStorage:', error.message);
+    sessionStorage.removeItem(STORAGE_KEY);
     return null;
   }
 }
@@ -97,7 +97,7 @@ async function fetchMapCompleteData(location, radius = 2000) {
   console.info('Location:', { lat: location.lat, lng: location.lng });
   
   try {
-    // First try localStorage
+    // First try sessionStorage
     let restaurants = loadFromLocalStorage();
     
     if (!restaurants) {

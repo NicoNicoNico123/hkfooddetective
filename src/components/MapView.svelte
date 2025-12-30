@@ -27,6 +27,37 @@
 	let locationMarker = null;
 	let markers = [];
 
+	// Security: Helper functions to prevent XSS
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+
+	function sanitizeUrl(url) {
+		if (!url) return '';
+		try {
+			const parsed = new URL(url);
+			// Only allow http and https protocols
+			if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+				return url;
+			}
+		} catch (e) {
+			// Invalid URL
+		}
+		return '#';
+	}
+
+	function sanitizeImageUrl(url) {
+		if (!url) return '';
+		// Only allow https URLs for images
+		if (url.startsWith('https://')) {
+			return url;
+		}
+		return '';
+	}
+
 	currentLanguage.subscribe((value) => (lang = value));
 	allRestaurants.subscribe((value) => {
 		restaurantList = value;
@@ -178,26 +209,28 @@
 				map,
 			);
 
-			// Create richer popup content
+			// Create richer popup content - XSS SAFE by sanitizing all user input
 			const cuisineInfo = restaurant.cuisine
-				? `<p style="margin: 0 0 5px 0; color: #444; font-size: 0.8em;">${restaurant.cuisine}</p>`
+				? `<p style="margin: 0 0 5px 0; color: #444; font-size: 0.8em;">${escapeHtml(restaurant.cuisine)}</p>`
 				: "";
-			const imageHtml = restaurant.image
-				? `<img src="${restaurant.image}" style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">`
+			const imageUrl = sanitizeImageUrl(restaurant.image);
+			const imageHtml = imageUrl
+				? `<img src="${imageUrl}" alt="${escapeHtml(restaurant.name)}" style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">`
 				: "";
-			const linkBtn = restaurant.link
-				? `<a href="${restaurant.link}" target="_blank" style="display: inline-block; padding: 5px 10px; background: #ff6b6b; color: white; text-decoration: none; border-radius: 4px; font-size: 0.8em;">View on OpenRice</a>`
+			const sanitizedLink = sanitizeUrl(restaurant.link);
+			const linkBtn = sanitizedLink && sanitizedLink !== '#'
+				? `<a href="${sanitizedLink}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 5px 10px; background: #ff6b6b; color: white; text-decoration: none; border-radius: 4px; font-size: 0.8em;">View on OpenRice</a>`
 				: "";
 
 			const popupContent = `
         <div style="text-align: center; min-width: 220px; max-width: 280px;">
           ${imageHtml}
-          <h3 style="margin: 0 0 5px 0; color: #1a1a2e;">${restaurant.name}</h3>
+          <h3 style="margin: 0 0 5px 0; color: #1a1a2e;">${escapeHtml(restaurant.name)}</h3>
           ${cuisineInfo}
-          <p style="margin: 0 0 10px 0; color: #666; font-size: 0.9em;">${restaurant.address}</p>
+          <p style="margin: 0 0 10px 0; color: #666; font-size: 0.9em;">${escapeHtml(restaurant.address)}</p>
           <div style="display: flex; justify-content: space-between; margin: 10px 0;">
-            <span style="color: #ffd93d;">⭐ ${restaurant.rating}</span>
-            <span style="color: #ff6b6b; font-weight: bold;">💰 ${restaurant.price || "Price N/A"}</span>
+            <span style="color: #ffd93d;">⭐ ${escapeHtml(String(restaurant.rating))}</span>
+            <span style="color: #ff6b6b; font-weight: bold;">💰 ${escapeHtml(restaurant.price || "Price N/A")}</span>
           </div>
           ${linkBtn}
         </div>

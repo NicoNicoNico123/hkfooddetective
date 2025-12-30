@@ -2,7 +2,16 @@
   "name": "eatwhat",
   "version": "1.1.0",
   "description": "EatWhat (食乜好) - A fun Hong Kong restaurant finder with AI-powered recommendations, decision games, and shareable result cards. 陣間食乜嘢",
-  "keywords": ["restaurant", "hong-kong", "food", "games", "svelte", "ai", "sharing", "mobile"],
+  "keywords": [
+    "restaurant",
+    "hong-kong",
+    "food",
+    "games",
+    "svelte",
+    "ai",
+    "sharing",
+    "mobile"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,16 +22,17 @@
     "start2": "concurrently \"node server/openrice.js\" \"npm run dev\""
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^3.0.0",
+    "@sveltejs/vite-plugin-svelte": "^6.2.1",
     "concurrently": "^8.2.2",
     "svelte": "^4.0.0",
-    "vite": "^5.0.0"
+    "vite": "^7.3.0"
   },
   "dependencies": {
     "axios": "^1.12.2",
     "cheerio": "^1.1.2",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.2.1",
     "html2canvas": "^1.4.1",
     "leaflet": "^1.9.4"
   }

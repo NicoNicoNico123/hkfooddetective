@@ -3,36 +3,119 @@ import express from 'express';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import cors from 'cors';
+import rateLimit from 'express-rate-limit';
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3002;
+const NODE_ENV = process.env.NODE_ENV || 'development';
 
-// Enable CORS for all origins
-app.use(cors());
+// Security middleware - Rate limiting (more strict for OpenRice scraping)
+const openriceLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 50, // limit each IP to 50 requests per hour (to be respectful to OpenRice)
+  message: 'Too many requests to OpenRice API, please try again later',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// CORS configuration - restrict to allowed origins only
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173'
+];
+
+app.use(cors({
+  origin: function(origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV === 'development') {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
+}));
+
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  if (NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+app.use(express.json({ limit: '1mb' }));
+
+// Apply rate limiting to OpenRice endpoint
+app.use('/api/openrice', openriceLimiter);
 
 // Single endpoint for OpenRice data
 app.get('/api/openrice', async (req, res) => {
   try {
     const { district, lat, lng } = req.query;
 
+    // Validate required parameters
     if (!district || !lat || !lng) {
       return res.status(400).json({
         error: 'Missing required parameters: district, lat, lng'
       });
     }
 
-    const userLocation = { lat: parseFloat(lat), lng: parseFloat(lng) }; // Renamed to userLocation
+    // Parse and validate coordinates
+    const latitude = parseFloat(lat);
+    const longitude = parseFloat(lng);
 
-    // Fetch data from OpenRice - use whatwhere parameter as it seems to work better
-    const url = `https://www.openrice.com/en/hongkong/restaurants?whatwhere=${encodeURIComponent(district)}&tabIndex=0`;
+    // Validate numeric values
+    if (isNaN(latitude) || isNaN(longitude)) {
+      return res.status(400).json({ error: 'Invalid coordinates' });
+    }
 
-    console.log(`Fetching from URL: ${url}`);
+    // Validate coordinate ranges
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      return res.status(400).json({ error: 'Coordinates out of valid range' });
+    }
+
+    // Sanitize district parameter to prevent injection attacks
+    const sanitizedDistrict = district.replace(/[<>\"']/g, '').trim();
+    if (sanitizedDistrict.length === 0 || sanitizedDistrict.length > 100) {
+      return res.status(400).json({ error: 'Invalid district parameter' });
+    }
+
+    const userLocation = { lat: latitude, lng: longitude };
+
+    const isDevelopment = NODE_ENV === 'development';
+    if (isDevelopment) {
+      console.log(`Fetching OpenRice data for district: ${sanitizedDistrict}`);
+    }
+
+    // Fetch data from OpenRice - use whatwhere parameter
+    const url = `https://www.openrice.com/en/hongkong/restaurants?whatwhere=${encodeURIComponent(sanitizedDistrict)}&tabIndex=0`;
 
     const response = await axios.get(url, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36'
-      }
+        'User-Agent': 'HK-Food-Detective/1.0 (contact: admin@hkfooddetective.com)'  // Proper bot identification
+      },
+      timeout: 10000,
+      validateStatus: (status) => status < 500  // Don't throw on 4xx
     });
+
+    // Handle rate limiting from OpenRice
+    if (response.status === 429) {
+      return res.status(429).json({
+        error: 'Too many requests to OpenRice, please try again later'
+      });
+    }
+
+    if (response.status !== 200) {
+      throw new Error(`OpenRice returned status ${response.status}`);
+    }
 
     // Parse HTML
     const $ = cheerio.load(response.data);
@@ -51,7 +134,7 @@ app.get('/api/openrice', async (req, res) => {
 
         // Extract location and cuisine info from the line info section
         const lineInfoElements = $(element).find('.poi-list-cell-line-info .poi-list-cell-line-info-link span:not(.location-icon)');
-        let location = { lat: parseFloat(lat), lng: parseFloat(lng) };
+        let location = { lat: latitude, lng: longitude };
         let cuisine = 'Various';
         let price = '$$$';
 
@@ -119,15 +202,27 @@ app.get('/api/openrice', async (req, res) => {
           longitude: new_lng
         });
       } catch (err) {
-        console.error('Error parsing restaurant:', err);
+        if (isDevelopment) {
+          console.error('Error parsing restaurant:', err);
+        }
       }
     });
 
-    console.log(`Found ${restaurants.length} restaurants for district: ${district}`);
+    if (isDevelopment) {
+      console.log(`Found ${restaurants.length} restaurants for district: ${sanitizedDistrict}`);
+    }
+
     res.json({ restaurants });
   } catch (error) {
-    console.error('Error fetching OpenRice data:', error);
-    res.status(500).json({ error: 'Failed to fetch OpenRice data', details: error.message });
+    console.error('Error fetching OpenRice data:', error.message);
+    if (isDevelopment) {
+      console.error('Error details:', error.stack);
+    }
+    // Send generic error to client in production
+    res.status(500).json({
+      error: 'An error occurred while fetching OpenRice data',
+      code: 'OPENRICE_FETCH_ERROR'
+    });
   }
 });
 
